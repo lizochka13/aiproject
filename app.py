@@ -51,6 +51,7 @@ FROWN_MIN = 0.10
 EYES_UP_MIN   = 0.12
 BROW_ASYM_MIN = 0.1
 PROFILE_MIN = 0.12
+SIDE_MIN = 1.5
 
 #бери лопату
 meme_x = 20
@@ -77,7 +78,8 @@ if not cap.isOpened():
     exit()
 
 #состояния литса
-STATES = ["neutral", "happy", "shock", "angry", "sad", "happy_open", "eyes_up_open", "confused", "profile", "dont_know", "gesture_fist", "point_one", "point_two"]
+STATES = ["neutral", "happy", "shock", "angry", "sad", "happy_open", "eyes_up_open", "confused", "profile", "dont_know", "gesture_fist", 
+          "point_one", "point_two", "point_up", "point_back", "bored_cheek", "facepalm", "hands_together", "thinking_chin"]
 
 #туть файлики картинок ищем и в словарик кидаем ключ это состояния типа названия папок тоже, а значение это список путей
 dir_path = Path(__file__).resolve().parent / "memes" 
@@ -108,9 +110,9 @@ now_img = None
 #кандидат на смену состояний голосуем за него на выборах, и сколько кадров оно держаться должно
 candidate = "neutral"
 steady = 0 
-
+side_wrist = 0
 nose_ratio = 0.5
-
+left_head, right_head, up_head, bottom_head, head_width = 0, 0, 0, 0, 0
 #основное окно и разворачиваем 
 cv.namedWindow('memeface', cv.WINDOW_NORMAL)
 cv.resizeWindow('memeface', 900, 700)
@@ -159,20 +161,42 @@ while True: #че трешь дурак? дырка будет!
         meme_y = up_head
         meme_x = max(0, min(meme_x, w - meme_size))
         meme_y = max(0, min(meme_y, h - meme_size))
-
     
-    #тут делаем жесты с руками пока проверочка на наличие ручек и один жестик его нужно доработать
+    #тут делаем жесты с руками пока проверочка на наличие ручек и сколько рук 1 или 2, и в каждом варике проверяем сколько пальцев видит моделька
     if result_recognize2.hand_landmarks:
+        #боковое смещение кисти
+        if head_width != 0:
+            side_wrist = abs((left_head + right_head) / 2 - result_recognize2.hand_landmarks[0][0].x * w) / head_width
+        else:
+            side_wrist = 0
         if len(result_recognize2.hand_landmarks) == 2:
-            if fingers(result_recognize2.hand_landmarks[0]) == 4 and fingers(result_recognize2.hand_landmarks[1]) == 4:
+            if left_head-40 < result_recognize2.hand_landmarks[0][9].x * w < right_head+40 and up_head < result_recognize2.hand_landmarks[0][9].y * h < bottom_head and left_head-40 < result_recognize2.hand_landmarks[1][9].x * w < right_head+40 and up_head < result_recognize2.hand_landmarks[1][9].y * h < bottom_head and fingers(result_recognize2.hand_landmarks[0]) > 2 and fingers(result_recognize2.hand_landmarks[1]) > 2:
+                calc_state = "facepalm"
+            elif math.hypot(result_recognize2.hand_landmarks[0][9].x * w - result_recognize2.hand_landmarks[1][9].x * w, result_recognize2.hand_landmarks[0][9].y * h - result_recognize2.hand_landmarks[1][9].y * h) < head_width * 0.6 and result_recognize2.hand_landmarks[0][9].y * h> bottom_head and result_recognize2.hand_landmarks[1][9].y * h > bottom_head:
+                calc_state = "hands_together"
+            elif fingers(result_recognize2.hand_landmarks[0]) == 4 and fingers(result_recognize2.hand_landmarks[1]) == 4:
                 calc_state = "dont_know"
-            if fingers(result_recognize2.hand_landmarks[0]) == 1 and fingers(result_recognize2.hand_landmarks[1]) == 1:
+            elif fingers(result_recognize2.hand_landmarks[0]) == 1 and fingers(result_recognize2.hand_landmarks[1]) == 1:
                 calc_state = "point_two"
         if len(result_recognize2.hand_landmarks) == 1:
-            if fingers(result_recognize2.hand_landmarks[0]) == 0:
+            hand = result_recognize2.hand_landmarks[0]
+            f_count = fingers(hand)
+            if f_count == 0 and (abs(hand[9].x * w - left_head) < head_width * 0.35 or (abs(hand[9].x * w - right_head) < head_width * 0.35)) and (up_head + bottom_head) / 2 < hand[9].y * h < bottom_head + 30:
+                calc_state = "bored_cheek"
+            elif f_count == 0:
+                #если все пальцы сжаты это всегда кулак 
                 calc_state = "gesture_fist"
-            if fingers(result_recognize2.hand_landmarks[0]) == 1:
-                calc_state = "point_one"
+            elif side_wrist > 1.2 and f_count >= 1:
+                #рука отведена в сторону и есть палец
+                calc_state = "point_back"
+            elif f_count == 1:
+                height_end_point_finger = hand[8].y * h
+                if left_head < hand[8].x * w < right_head and bottom_head - 40 < height_end_point_finger < bottom_head + 40 and abs(hand[8].x * w - hand[5].x * w) > abs(hand[8].y * h - hand[5].y * h):
+                    calc_state = "thinking_chin"
+                elif height_end_point_finger < up_head:
+                    calc_state = "point_up"
+                else:
+                    calc_state = "point_one"
     #тут проверочка а вообще есть ли лицо и не пустое ли состояние
     if result_recognize.face_blendshapes and calc_state == "":
         # суть то в чем, у вас выходит словарик где ключики это название категорий блендшейпов а значения это скор по каждому
@@ -244,6 +268,7 @@ while True: #че трешь дурак? дырка будет!
                 gesture = result_recognize2.gestures[i][0].category_name
                 accuracity = result_recognize2.gestures[i][0].score
                 print(hand, gesture, accuracity, fingers(result_recognize2.hand_landmarks[i]))
+                print(side_wrist)
     if key == ord('n'):
             if not result_recognize.face_blendshapes:
                 print("it's empty")

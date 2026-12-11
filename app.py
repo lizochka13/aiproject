@@ -19,7 +19,7 @@ def fingers(dots):
         joint = dots[joints[i]]
         len_end = math.hypot(finger.x - wrist.x, finger.y - wrist.y)
         len_joint = math.hypot(joint.x - wrist.x, joint.y - wrist.y)
-        if len_end > len_joint:
+        if len_end > len_joint * 1.15:
             count += 1
     return count
 #функция ресайза мемов
@@ -42,16 +42,11 @@ NEED_FRAMES = 7 #было 5
 #размер окна с вояками
 MEME_MIN = 80
 #чиселки для подгона порога эмоций
-SMILE_MIN = 0.25
-JAW_OPEN_MIN  = 0.35
-JAW_MIN   = 0.45
-BROW_DOWN_MIN  = 0.30
-BROW_INNER_MIN = 0.15
-FROWN_MIN = 0.10
-EYES_UP_MIN   = 0.12
-BROW_ASYM_MIN = 0.1
 PROFILE_MIN = 0.12
 SIDE_MIN = 1.5
+MIN_EMOTION_SCORE = 0.15
+
+
 
 #бери лопату
 meme_x = 20
@@ -94,7 +89,7 @@ base_options = python.BaseOptions(model_asset_path=str(MODEL_PATH))
 recog_options = vision.FaceLandmarkerOptions(base_options=base_options, running_mode=vision.RunningMode.VIDEO, num_faces = 1, output_face_blendshapes = True)
 recognize = vision.FaceLandmarker.create_from_options(recog_options)
 base_options2 = python.BaseOptions(model_asset_path=str(MODEL_PATH2))
-recog_options2 = vision.GestureRecognizerOptions(base_options=base_options2, running_mode=vision.RunningMode.VIDEO, num_hands=2)
+recog_options2 = vision.GestureRecognizerOptions(base_options=base_options2, running_mode=vision.RunningMode.VIDEO, num_hands=2, min_hand_detection_confidence=0.75, min_hand_presence_confidence=0.75)
 recognize2 = vision.GestureRecognizer.create_from_options(recog_options2)
 
 #это вообще кринж какой-то зачем там передавать аргументом время я так и не поняла 
@@ -120,7 +115,7 @@ while True: #че трешь дурак? дырка будет!
     # читаем кадрик
     ret, frame = cap.read()
     if not ret:
-        print("Can't receive frame (stream end?). Exiting ...")
+        print("Can't receive frame. Exiting ...")
         break
     #крч у меня камера вебки кринж и я повернула ее и отзеркалила типа можно так то этого не делать если норм будет видно
     frame = cv.flip(frame, 1)
@@ -170,18 +165,20 @@ while True: #че трешь дурак? дырка будет!
         else:
             side_wrist = 0
         if len(result_recognize2.hand_landmarks) == 2:
-            if left_head-40 < result_recognize2.hand_landmarks[0][9].x * w < right_head+40 and up_head < result_recognize2.hand_landmarks[0][9].y * h < bottom_head and left_head-40 < result_recognize2.hand_landmarks[1][9].x * w < right_head+40 and up_head < result_recognize2.hand_landmarks[1][9].y * h < bottom_head and fingers(result_recognize2.hand_landmarks[0]) > 2 and fingers(result_recognize2.hand_landmarks[1]) > 2:
+            h1_x, h1_y = result_recognize2.hand_landmarks[0][9].x * w, result_recognize2.hand_landmarks[0][9].y * h
+            h2_x, h2_y = result_recognize2.hand_landmarks[1][9].x * w, result_recognize2.hand_landmarks[1][9].y * h
+            if left_head-head_width * 0.25 < result_recognize2.hand_landmarks[0][9].x * w < right_head+head_width * 0.25 and up_head < result_recognize2.hand_landmarks[0][9].y * h < bottom_head and left_head-head_width * 0.25 < result_recognize2.hand_landmarks[1][9].x * w < right_head+head_width * 0.25 and up_head < result_recognize2.hand_landmarks[1][9].y * h < bottom_head:
                 calc_state = "facepalm"
-            elif math.hypot(result_recognize2.hand_landmarks[0][9].x * w - result_recognize2.hand_landmarks[1][9].x * w, result_recognize2.hand_landmarks[0][9].y * h - result_recognize2.hand_landmarks[1][9].y * h) < head_width * 0.6 and result_recognize2.hand_landmarks[0][9].y * h> bottom_head and result_recognize2.hand_landmarks[1][9].y * h > bottom_head:
+            elif math.hypot(result_recognize2.hand_landmarks[0][9].x * w - result_recognize2.hand_landmarks[1][9].x * w, result_recognize2.hand_landmarks[0][9].y * h - result_recognize2.hand_landmarks[1][9].y * h) < head_width * 0.6 and result_recognize2.hand_landmarks[0][9].y * h> bottom_head- head_width * 0.15 and result_recognize2.hand_landmarks[1][9].y * h > bottom_head- head_width * 0.15:
                 calc_state = "hands_together"
-            elif fingers(result_recognize2.hand_landmarks[0]) == 4 and fingers(result_recognize2.hand_landmarks[1]) == 4:
+            elif fingers(result_recognize2.hand_landmarks[0]) == 4 and fingers(result_recognize2.hand_landmarks[1]) == 4 and abs(h1_x - h2_x) > head_width:
                 calc_state = "dont_know"
             elif fingers(result_recognize2.hand_landmarks[0]) == 1 and fingers(result_recognize2.hand_landmarks[1]) == 1:
                 calc_state = "point_two"
         if len(result_recognize2.hand_landmarks) == 1:
             hand = result_recognize2.hand_landmarks[0]
             f_count = fingers(hand)
-            if f_count == 0 and (abs(hand[9].x * w - left_head) < head_width * 0.35 or (abs(hand[9].x * w - right_head) < head_width * 0.35)) and (up_head + bottom_head) / 2 < hand[9].y * h < bottom_head + 30:
+            if f_count == 0 and (abs(hand[9].x * w - left_head) < head_width * 0.35 or (abs(hand[9].x * w - right_head) < head_width * 0.35)) and (up_head + bottom_head) / 2 < hand[9].y * h < bottom_head + head_width * 0.25:
                 calc_state = "bored_cheek"
             elif f_count == 0:
                 #если все пальцы сжаты это всегда кулак 
@@ -191,7 +188,7 @@ while True: #че трешь дурак? дырка будет!
                 calc_state = "point_back"
             elif f_count == 1:
                 height_end_point_finger = hand[8].y * h
-                if left_head < hand[8].x * w < right_head and bottom_head - 40 < height_end_point_finger < bottom_head + 40 and abs(hand[8].x * w - hand[5].x * w) > abs(hand[8].y * h - hand[5].y * h):
+                if left_head - head_width * 0.1 < hand[8].x * w < right_head + head_width * 0.1 and abs(height_end_point_finger - bottom_head) < head_width * 0.3 and abs(hand[8].x * w - hand[5].x * w) > abs(hand[8].y * h - hand[5].y * h):
                     calc_state = "thinking_chin"
                 elif height_end_point_finger < up_head:
                     calc_state = "point_up"
@@ -205,20 +202,24 @@ while True: #че трешь дурак? дырка будет!
         if nose_ratio < PROFILE_MIN or nose_ratio > 1 - PROFILE_MIN:
             calc_state = "profile"
         else:
-            if (dict_face_blend["mouthSmileLeft"] + dict_face_blend["mouthSmileRight"])/ 2 > SMILE_MIN and dict_face_blend["jawOpen"] > JAW_OPEN_MIN:
-                calc_state = "happy_open"
-            elif (dict_face_blend["eyeLookUpLeft"] + dict_face_blend["eyeLookUpRight"])/ 2 > EYES_UP_MIN and dict_face_blend["jawOpen"] > JAW_OPEN_MIN:
-                calc_state = "eyes_up_open"
-            elif dict_face_blend["jawOpen"] > JAW_MIN: 
-                calc_state = "shock"
-            elif abs(dict_face_blend["browOuterUpLeft"] - dict_face_blend["browOuterUpRight"]) > BROW_ASYM_MIN:
-                calc_state = "confused"
-            elif (dict_face_blend["mouthSmileLeft"] + dict_face_blend["mouthSmileRight"])/ 2 > SMILE_MIN:
-                calc_state = "happy"
-            elif (dict_face_blend["browDownLeft"] + dict_face_blend["browDownRight"])/ 2 > BROW_DOWN_MIN:
-                calc_state = "angry"
-            elif dict_face_blend["browInnerUp"] > BROW_INNER_MIN:
-                calc_state = "sad"
+            emotion_score = {
+                "happy": (dict_face_blend["mouthSmileLeft"] + dict_face_blend["mouthSmileRight"])/2,
+                "angry": (dict_face_blend["browDownLeft"] + dict_face_blend["browDownRight"])/2,
+                "sad": dict_face_blend["browInnerUp"],
+                "shock": dict_face_blend["jawOpen"],
+                "confused": abs(dict_face_blend["browOuterUpLeft"] - dict_face_blend["browOuterUpRight"]),
+                "happy_open": 0,
+                "eyes_up_open": 0
+            }
+            if (dict_face_blend["mouthSmileLeft"] + dict_face_blend["mouthSmileRight"])/ 2 > MIN_EMOTION_SCORE and dict_face_blend["jawOpen"] > MIN_EMOTION_SCORE:
+                emotion_score["happy_open"] =(((dict_face_blend["mouthSmileLeft"] + dict_face_blend["mouthSmileRight"])/ 2 + dict_face_blend["jawOpen"]) / 2)*1.15
+
+            eyes_up = (dict_face_blend["eyeLookUpRight"] + dict_face_blend["eyeLookUpLeft"]) / 2
+            if (eyes_up > 0.08) and dict_face_blend["jawOpen"] > MIN_EMOTION_SCORE:
+                emotion_score["eyes_up_open"] = dict_face_blend["jawOpen"] + eyes_up
+            best_emotion = max(emotion_score, key=emotion_score.get)
+            if emotion_score[best_emotion] > MIN_EMOTION_SCORE:
+                calc_state = best_emotion
             else:
                 calc_state = "neutral"
 
@@ -242,6 +243,7 @@ while True: #че трешь дурак? дырка будет!
         cv.rectangle(frame, (meme_x-2, meme_y-2), (meme_x+meme_size+2, meme_y+meme_size+2), (0,0,0), 2)
 
     #показываем все
+    cv.putText(frame, now_state, (20, h - 20), cv.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
     if win_w > 0 and win_h > 0:
         canvas = without_distortions(frame, win_w, win_h)
         cv.imshow('memeface', canvas)

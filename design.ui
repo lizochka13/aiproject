@@ -1,0 +1,825 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1040</width>
+    <height>684</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <widget class="QFrame" name="main_frame">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>20</y>
+     <width>1020</width>
+     <height>660</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame#main_frame {
+    /* Полупрозрачное голубое стекло — сквозь него будет виден рабочий стол! */
+    background-color: rgba(65, 175, 255, 115);
+    border: 3px solid rgba(255, 255, 255, 235);
+    border-radius: 22px;
+}
+
+
+QLabel#lbl_cam {
+    color: #164b82;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QFrame#title_bar {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(160, 225, 255, 190),
+        stop:0.49 rgba(45, 155, 245, 170),
+        stop:0.51 rgba(20, 125, 225, 170),
+        stop:1 rgba(100, 200, 255, 190));
+    border-top-left-radius: 19px;
+    border-top-right-radius: 19px;
+    border-bottom: 2px solid rgba(255, 255, 255, 210);
+}
+
+QLabel#lbl_title {
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+/* Кнопка свернуть — прозрачно-ледяная с тёмной чёрточкой по центру */
+QPushButton#btn_min {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 195),
+        stop:0.5 rgba(200, 235, 255, 145),
+        stop:1 rgba(155, 215, 255, 165));
+    color: #082567;
+    font-family: 'Arial Black', 'Segoe UI', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    border: 2px solid rgba(255, 255, 255, 240);
+    border-radius: 5px;
+    padding: 0px;
+}
+QPushButton#btn_min:hover {
+    background: rgba(255, 255, 255, 225);
+}
+
+/* Кнопка развернуть — более тёмная прозрачно-синяя с жирным квадратом */
+QPushButton#btn_max {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(190, 235, 255, 180),
+        stop:0.5 rgba(45, 130, 225, 155),
+        stop:1 rgba(15, 85, 180, 175));
+    color: #ffffff;
+    font-family: 'Arial Black', 'Segoe UI', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    border: 2px solid rgba(255, 255, 255, 240);
+    border-radius: 5px;
+    padding: 0px;
+}
+QPushButton#btn_max:hover {
+    background: rgba(70, 155, 245, 210);
+}
+
+/* Кнопка закрыть — полупрозрачный кораллово-розовый с жирным крестиком */
+QPushButton#btn_close {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 225, 225, 245),
+        stop:0.22 rgba(255, 130, 135, 225),
+        stop:0.5 rgba(235, 70, 80, 220),
+        stop:1 rgba(220, 60, 75, 235));
+    color: #ffffff;
+    font-family: 'Arial Black', 'Segoe UI', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    border: 2px solid rgba(255, 255, 255, 245);
+    border-radius: 5px;
+    padding: 0px;
+}
+QPushButton#btn_close:hover {
+    background: rgba(255, 105, 130, 215);
+}
+
+
+
+/* Боковые и нижняя панели — ещё более лёгкое стекло */
+QFrame#left_panel, QFrame#right_panel, QFrame#bottom_frame, QFrame#cloud_card {
+    background-color: rgba(255, 255, 255, 75);
+    border: 1px solid qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 rgba(255, 255, 255, 240), stop:0.5 rgba(140, 228, 255, 230), stop:1 rgba(255, 255, 255, 240));
+    border-radius: 18px;
+}
+
+/* Глянцевые гелевые кнопки */
+QPushButton#btn_debug, QPushButton#btn_mirror, QPushButton#btn_memes_dir {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 145),
+        stop:0.48 rgba(215, 244, 255, 105),
+        stop:0.52 rgba(160, 220, 255, 95),
+        stop:1 rgba(230, 248, 255, 135));
+    color: #063966;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    border: 2px solid rgba(255, 255, 255, 220);
+    border-radius: 15px;
+    padding: 8px 14px;
+}
+QPushButton#btn_debug:hover, QPushButton#btn_mirror:hover, QPushButton#btn_memes_dir:hover {
+    border: 2px solid #ffffff;
+    background: rgba(255, 255, 255, 245);
+}
+
+QPushButton#btn_calibrate {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(190, 240, 255, 155), stop:0.49 rgba(60, 185, 255, 125), stop:0.51 rgba(20, 145, 235, 125), stop:1 rgba(130, 215, 255, 150));
+    color: #063966;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    border: 2px solid #ffffff rgba(255, 255, 255, 230);
+    border-radius: 15px;
+    padding: 10px 14px;
+}
+
+
+/* Окно камеры */
+QLabel#video_label {
+    background-color: #0f1c23;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    border: 3px solid qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #ffffff, stop:0.5 #8ce4ff, stop:1 #ffffff);
+    border-radius: 18px;
+}
+
+/* Карточка статуса */
+QFrame#cloud_card {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(210, 245, 255, 135),
+        stop:0.15 rgba(95, 200, 255, 105),
+        stop:0.5 rgba(35, 165, 245, 110),
+        stop:0.88 rgba(55, 185, 255, 120),
+        stop:1 rgba(185, 238, 255, 135));
+    border: 2px solid rgba(255, 255, 255, 215);
+    border-radius: 18px;
+}
+
+QLabel#lbl_status_title {
+    color: #eef9ff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+QLabel#lbl_mood {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#lbl_cam_status {
+    color: #164b82;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+
+
+QLabel#lbl_version {
+    color: #ffffff;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* Глянцевый выпадающий список как на примере */
+QComboBox {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 235),
+        stop:0.48 rgba(215, 244, 255, 195),
+        stop:0.52 rgba(175, 228, 255, 185),
+        stop:1 rgba(235, 250, 255, 225));
+    color: #164b82;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    border: 2px solid rgba(255, 255, 255, 240);
+    border-radius: 12px;
+    padding: 6px 12px;
+}
+
+QComboBox:hover {
+    border: 2px solid #6ec2ff;
+    background: rgba(255, 255, 255, 245);
+}
+
+/* Убираем квадратный фон у кнопки со стрелкой справа */
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 28px;
+    border: none;
+    background: transparent;
+}
+
+/* Стиль самого выпадающего списка при открытии */
+QComboBox QAbstractItemView {
+    background-color: rgba(235, 248, 255, 245);
+    color: #164b82;
+    border: 2px solid #ffffff;
+    border-radius: 10px;
+    selection-background-color: #6ec2ff;
+    selection-color: #ffffff;
+    outline: none;
+    padding: 4px;
+}
+
+/* Три круглые гелевые кнопки внизу (размер 60x60 в Designer!) */
+QPushButton#btn_snapshot, QPushButton#btn_pause, QPushButton#btn_screenshots {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 120),
+        stop:0.25 rgba(200, 238, 255, 75),
+        stop:0.49 rgba(65, 175, 255, 55),
+        stop:0.51 rgba(25, 135, 240, 70),
+        stop:0.85 rgba(85, 195, 255, 85),
+        stop:1 rgba(220, 248, 255, 115));
+    border: 1px solid rgba(255, 255, 255, 190);
+    border-radius: 45px;
+    padding: 0px;
+}
+
+QPushButton#btn_snapshot:hover, QPushButton#btn_pause:hover, QPushButton#btn_screenshots:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255, 255, 255, 220),
+        stop:0.25 rgba(220, 245, 255, 150),
+        stop:0.5 rgba(85, 190, 255, 120),
+        stop:1 rgba(235, 250, 255, 210));
+    border: 1px solid #ffffff;
+}
+
+QPushButton#btn_snapshot:pressed, QPushButton#btn_pause:pressed, QPushButton#btn_screenshots:pressed {
+    padding-top: 3px;
+}
+
+QFrame#frame_inside {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(210, 245, 255, 135),
+        stop:0.12 rgba(95, 200, 255, 105),
+        stop:0.5 rgba(35, 165, 245, 110),
+        stop:0.88 rgba(55, 185, 255, 120),
+        stop:1 rgba(185, 238, 255, 135));
+    border: 2px solid rgba(255, 255, 255, 215);
+    border-radius: 18px;
+}
+
+QPushButton#btn_calibrate:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(220, 248, 255, 255),
+        stop:0.49 rgba(105, 205, 255, 240),
+        stop:0.51 rgba(55, 175, 250, 240),
+        stop:1 rgba(175, 232, 255, 255));
+    border: 2px solid #ffffff;
+}
+
+QPushButton#btn_calibrate:pressed, QPushButton#btn_debug:pressed, QPushButton#btn_mirror:pressed, QPushButton#btn_memes_dir:pressed {
+    padding-top: 12px;
+    padding-bottom: 8px;
+}
+
+QFrame#frame_inside QLabel {
+    background: transparent;
+    border: none;
+}</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::Shape::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Shadow::Raised</enum>
+   </property>
+   <widget class="QFrame" name="title_bar">
+    <property name="geometry">
+     <rect>
+      <x>0</x>
+      <y>0</y>
+      <width>1020</width>
+      <height>50</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QLabel" name="lbl_title">
+     <property name="geometry">
+      <rect>
+       <x>100</x>
+       <y>8</y>
+       <width>120</width>
+       <height>31</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>WojakFace</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_min">
+     <property name="geometry">
+      <rect>
+       <x>870</x>
+       <y>10</y>
+       <width>31</width>
+       <height>26</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>icon_min.png</normaloff>icon_min.png</iconset>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>18</width>
+       <height>18</height>
+      </size>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_close">
+     <property name="geometry">
+      <rect>
+       <x>970</x>
+       <y>10</y>
+       <width>31</width>
+       <height>26</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>icon_close.png</normaloff>icon_close.png</iconset>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>18</width>
+       <height>18</height>
+      </size>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_max">
+     <property name="geometry">
+      <rect>
+       <x>920</x>
+       <y>10</y>
+       <width>31</width>
+       <height>26</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>icon_max.png</normaloff>icon_max.png</iconset>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>18</width>
+       <height>18</height>
+      </size>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QFrame" name="left_panel">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>60</y>
+      <width>210</width>
+      <height>461</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QPushButton" name="btn_calibrate">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>10</y>
+       <width>190</width>
+       <height>50</height>
+      </rect>
+     </property>
+     <property name="font">
+      <font>
+       <family>Segoe UI</family>
+       <pointsize>-1</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+     <property name="text">
+      <string>Запомнить лицо</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_debug">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>190</y>
+       <width>190</width>
+       <height>50</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Текст эмоции: ВКЛ</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_mirror">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>70</y>
+       <width>190</width>
+       <height>50</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Отзеркалить: ВКЛ</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_memes_dir">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>130</y>
+       <width>190</width>
+       <height>50</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Папка мемов</string>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QLabel" name="video_label">
+    <property name="geometry">
+     <rect>
+      <x>240</x>
+      <y>60</y>
+      <width>540</width>
+      <height>460</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Тут будет камера</string>
+    </property>
+   </widget>
+   <widget class="QFrame" name="right_panel">
+    <property name="geometry">
+     <rect>
+      <x>800</x>
+      <y>60</y>
+      <width>210</width>
+      <height>461</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QFrame" name="cloud_card">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>210</y>
+       <width>180</width>
+       <height>101</height>
+      </rect>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::Shape::StyledPanel</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Shadow::Raised</enum>
+     </property>
+     <widget class="QLabel" name="lbl_status_title">
+      <property name="geometry">
+       <rect>
+        <x>25</x>
+        <y>10</y>
+        <width>131</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>CURRENT MOOD:</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="lbl_mood">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>39</y>
+        <width>161</width>
+        <height>41</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>NEUTRAL</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+    </widget>
+    <widget class="QLabel" name="lbl_cam">
+     <property name="geometry">
+      <rect>
+       <x>65</x>
+       <y>325</y>
+       <width>81</width>
+       <height>31</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Камера:</string>
+     </property>
+    </widget>
+    <widget class="QComboBox" name="combo_cam">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>370</y>
+       <width>180</width>
+       <height>31</height>
+      </rect>
+     </property>
+     <item>
+      <property name="text">
+       <string>Камера 0</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Камера 1 (iVCam)</string>
+      </property>
+     </item>
+    </widget>
+    <widget class="QLabel" name="lbl_cam_status">
+     <property name="geometry">
+      <rect>
+       <x>5</x>
+       <y>160</y>
+       <width>201</width>
+       <height>21</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Webcam Ready!</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignCenter</set>
+     </property>
+    </widget>
+    <widget class="QLabel" name="lbl_bottom_cloud">
+     <property name="geometry">
+      <rect>
+       <x>5</x>
+       <y>-10</y>
+       <width>200</width>
+       <height>200</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="pixmap">
+      <pixmap>claude.png</pixmap>
+     </property>
+     <property name="scaledContents">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QFrame" name="bottom_frame">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>530</y>
+      <width>1001</width>
+      <height>121</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
+    </property>
+    <property name="frameShadow">
+     <enum>QFrame::Shadow::Raised</enum>
+    </property>
+    <widget class="QPushButton" name="btn_snapshot">
+     <property name="geometry">
+      <rect>
+       <x>410</x>
+       <y>15</y>
+       <width>90</width>
+       <height>90</height>
+      </rect>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>90</width>
+       <height>90</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>90</width>
+       <height>90</height>
+      </size>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>icon_camera.png</normaloff>icon_camera.png</iconset>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>64</width>
+       <height>64</height>
+      </size>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_pause">
+     <property name="geometry">
+      <rect>
+       <x>580</x>
+       <y>15</y>
+       <width>90</width>
+       <height>90</height>
+      </rect>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>90</width>
+       <height>90</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>90</width>
+       <height>90</height>
+      </size>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>icon_pause.png</normaloff>icon_pause.png</iconset>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>64</width>
+       <height>64</height>
+      </size>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btn_screenshots">
+     <property name="geometry">
+      <rect>
+       <x>750</x>
+       <y>15</y>
+       <width>90</width>
+       <height>90</height>
+      </rect>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>90</width>
+       <height>90</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>90</width>
+       <height>90</height>
+      </size>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>icon_gallery.png</normaloff>icon_gallery.png</iconset>
+     </property>
+     <property name="iconSize">
+      <size>
+       <width>64</width>
+       <height>64</height>
+      </size>
+     </property>
+    </widget>
+    <widget class="QLabel" name="lbl_bottom_icon">
+     <property name="geometry">
+      <rect>
+       <x>20</x>
+       <y>15</y>
+       <width>85</width>
+       <height>85</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="pixmap">
+      <pixmap>bubble.png</pixmap>
+     </property>
+     <property name="scaledContents">
+      <bool>false</bool>
+     </property>
+    </widget>
+    <widget class="QLabel" name="lbl_version">
+     <property name="geometry">
+      <rect>
+       <x>110</x>
+       <y>50</y>
+       <width>161</width>
+       <height>21</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>MemeFace v2.1</string>
+     </property>
+    </widget>
+    <widget class="QFrame" name="frame_inside">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>9</y>
+       <width>281</width>
+       <height>101</height>
+      </rect>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::Shape::StyledPanel</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Shadow::Raised</enum>
+     </property>
+    </widget>
+    <zorder>frame_inside</zorder>
+    <zorder>btn_snapshot</zorder>
+    <zorder>btn_pause</zorder>
+    <zorder>btn_screenshots</zorder>
+    <zorder>lbl_bottom_icon</zorder>
+    <zorder>lbl_version</zorder>
+   </widget>
+  </widget>
+  <widget class="QLabel" name="label_2">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>-12</y>
+     <width>101</width>
+     <height>101</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string/>
+   </property>
+   <property name="pixmap">
+    <pixmap>Спрайт-0001.png</pixmap>
+   </property>
+   <property name="scaledContents">
+    <bool>true</bool>
+   </property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -23,13 +23,12 @@ def main():
         bundle_dir = Path(__file__).resolve().parent
         app_dir = bundle_dir
 
-    base_dir = Path(__file__).resolve().parent
-    screenshots_dir = base_dir / "screenshots"
+    screenshots_dir = app_dir / "screenshots"
     screenshots_dir.mkdir(exist_ok=True)
 
     app = QApplication(sys.argv)
-    window = setup_ui(base_dir)
-    detector = MemeDetector(base_dir)
+    window = setup_ui(bundle_dir)
+    detector = MemeDetector(bundle_dir, app_dir)
 
     # Находим элементы интерфейса
     video_lbl = window.findChild(object, "video_label")
@@ -48,15 +47,7 @@ def main():
         path = QPainterPath()
         path.addRoundedRect(0, 0, video_lbl.width(), video_lbl.height(), 16, 16)
         video_lbl.setMask(QRegion(path.toFillPolygon().toPolygon()))
-    # Состояние камеры и режимов
-    state = {
-        "cap": cv.VideoCapture(0, cv.CAP_MSMF),
-        "is_paused": False,
-        "is_mirror": True,
-        "show_debug": True,
-        "last_frame": None,
-    }
-    state["cap"].set(cv.CAP_PROP_BUFFERSIZE, 1)
+    
     # Привязываем кнопки
     if btn_calibrate:
         def on_calibrate():
@@ -78,7 +69,7 @@ def main():
         btn_debug.clicked.connect(on_debug)
 
     if btn_memes_dir:
-        btn_memes_dir.clicked.connect(lambda: os.startfile(base_dir / "memes"))
+        btn_memes_dir.clicked.connect(lambda: os.startfile(app_dir / "memes"))
 
     if btn_screenshots:
         btn_screenshots.clicked.connect(lambda: os.startfile(screenshots_dir))
@@ -135,7 +126,7 @@ def main():
                 state["cap"].release()
             if cam_idx is None or cam_idx < 0:
                 return
-            state["cap"] = cv.VideoCapture(cam_idx, cv.CAP_DSHOW)
+            state["cap"] = cv.VideoCapture(cam_idx, cv.CAP_MSMF)
             if state["cap"].isOpened():
                 state["cap"].set(cv.CAP_PROP_BUFFERSIZE, 1)
                 if lbl_cam_status:

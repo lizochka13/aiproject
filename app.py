@@ -57,15 +57,16 @@ STATES = ["neutral", "happy", "shock", "angry", "sad", "happy_open", "eyes_up_op
 
 
 class MemeDetector:
-    def __init__(self, base_dir):
+    def __init__(self, base_dir, memes_base_dir=None):
         self.BASE_DIR = Path(base_dir)
+        memes_root = Path(memes_base_dir) if memes_base_dir else self.BASE_DIR
         #крч модельку тут ищем типа через файлы 
         MODEL_PATH = self.BASE_DIR /"models" /"face_landmarker.task"
         MODEL_PATH2 = self.BASE_DIR /"models" /"gesture_recognizer.task"
         if not MODEL_PATH.exists() or not MODEL_PATH2.exists():
             raise FileNotFoundError("модель не найдена") 
         #туть файлики картинок ищем и в словарик кидаем ключ это состояния типа названия папок тоже, а значение это список путей
-        dir_path = self.BASE_DIR / "memes" 
+        dir_path = memes_root / "memes" 
         self.statements_dict = {state: list((dir_path / state).glob("*.png")) for state in STATES}
         for state, files in self.statements_dict.items():
             if not files:

@@ -16,6 +16,13 @@ from ui_setup import setup_ui
 
 
 def main():
+    if getattr(sys, 'frozen', False):
+        bundle_dir = Path(sys._MEIPASS)
+        app_dir = Path(sys.executable).resolve().parent
+    else:
+        bundle_dir = Path(__file__).resolve().parent
+        app_dir = bundle_dir
+
     base_dir = Path(__file__).resolve().parent
     screenshots_dir = base_dir / "screenshots"
     screenshots_dir.mkdir(exist_ok=True)
@@ -161,7 +168,7 @@ def main():
             lbl_mood.setText(current_mood.upper())
 
         if video_lbl:
-            # Подгоняем кадр с сохранением пропорций (лицо больше не вытянется!)
+            # Подгоняем кадр с сохранением пропорций (лицо больше не вытянется)
             fitted_frame = without_distortions(processed_frame, video_lbl.width(), video_lbl.height())
             rgb_img = cv.cvtColor(fitted_frame, cv.COLOR_BGR2RGB)
             h_f, w_f, ch = rgb_img.shape

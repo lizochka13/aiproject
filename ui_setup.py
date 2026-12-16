@@ -64,7 +64,7 @@ def setup_ui(base_dir: Path):
     for btn_name in ["btn_snapshot", "btn_pause", "btn_screenshots"]:
         add_shadow(window.findChild(object, btn_name))
 
-    # 2. Загрузка твоих пиксель-арт картинок (QLabel)
+    # 2. Загрузка пиксель-арт картинок (QLabel)
     # Выпирающий фотик сверху (ищем по возможным именам или по всем QLabel без текста сверху)
     top_cam_lbl = window.findChild(object, "lbl_top_icon") or window.findChild(object, "label")
     if top_cam_lbl and (base_dir / "Спрайт-0001.png").exists():
